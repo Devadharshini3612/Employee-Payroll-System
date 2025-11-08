@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Payroll System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #34495e;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #27ae60;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .employee-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .employee-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .employee-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .employee-info h3 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .employee-info p {
+            color: #7f8c8d;
+            margin: 0;
+        }
+        
+        .employee-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .payroll-summary {
+            background: #ecf0f1;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .summary-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #3498db;
+        }
+        
+        .summary-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .summary-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #e74c3c;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: rgba(255,255,255,0.9);
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .clickable {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clickable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .clickable:active {
+            transform: translateY(0);
+        }
+
+        .clickable::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .clickable:hover::before {
+            left: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Employee Payroll System</h1>
+            <p class="subtitle">Manage employees, calculate salaries, and process payroll</p>
+            <div class="nav-buttons" style="margin-top: 20px;">
+                <a href="index.html" class="nav-btn active">Main Dashboard</a>
+                <a href="payroll-details.html" class="nav-btn">Payroll Details</a>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="panel">
+                <h2>👤 Add Employee</h2>
+                <form id="employeeForm">
+                    <div class="form-group">
+                        <label for="empName">Employee Name:</label>
+                        <input type="text" id="empName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="empId">Employee ID:</label>
+                        <input type="text" id="empId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="empPosition">Position:</label>
+                        <select id="empPosition" required>
+                            <option value="">Select Position</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Developer">Developer</option>
+                            <option value="Designer">Designer</option>
+                            <option value="Accountant">Accountant</option>
+                            <option value="HR">HR</option>
+                            <option value="Sales">Sales</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="empSalary">Base Salary ($):</label>
+                        <input type="number" id="empSalary" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="empBonus">Bonus ($):</label>
+                        <input type="number" id="empBonus" min="0" step="0.01" value="0">
+                    </div>
+                    <button type="submit" class="btn btn-success">Add Employee</button>
+                </form>
+            </div>
+            
+            <div class="panel">
+                <h2>👥 Employee List</h2>
+                <div class="employee-list" id="employeeList">
+                    <p style="text-align: center; color: #7f8c8d; margin-top: 50px;">No employees added yet</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="payroll-summary">
+            <h2>📊 Quick Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-value" id="totalEmployees">0</div>
+                    <div class="summary-label">Total Employees</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="totalSalary">$0</div>
+                    <div class="summary-label">Total Base Salary</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="totalBonus">$0</div>
+                    <div class="summary-label">Total Bonuses</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="totalPayroll">$0</div>
+                    <div class="summary-label">Total Payroll</div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 15px; font-size: 12px; color: #666;">
+                💡 View detailed dashboard on next page
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="processPayroll()">Process Payroll</button>
+                <button class="btn btn-danger" onclick="clearAll()">Clear All</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Payroll Modal -->
+    <div id="payrollModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>💳 Payroll Processed!</h2>
+            <div id="payrollDetails" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- Payroll Summary Modal -->
+    <div id="summaryModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSummaryModal()">&times;</span>
+            <h2>📊 Detailed Payroll Summary</h2>
+            <div id="summaryBreakdown"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="printSummary()">📄 Print Summary</button>
+                <button class="btn" onclick="closeSummaryModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Details Modal -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEmployeeModal()">&times;</span>
+            <h2>👤 Employee Details</h2>
+            <div id="employeeDetails"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="printEmployeeDetails()">📄 Print Details</button>
+                <button class="btn" onclick="closeEmployeeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let employees = [];
+        
+        // Load employees from localStorage
+        window.onload = function() {
+            const saved = localStorage.getItem('employees');
+            if (saved) {
+                employees = JSON.parse(saved);
+                updateEmployeeList();
+                updateSummary();
+            }
+        };
+        
+        // Save employees to localStorage
+        function saveEmployees() {
+            localStorage.setItem('employees', JSON.stringify(employees));
+        }
+        
+        // Add employee
+        document.getElementById('employeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const employee = {
+                id: document.getElementById('empId').value,
+                name: document.getElementById('empName').value,
+                position: document.getElementById('empPosition').value,
+                baseSalary: parseFloat(document.getElementById('empSalary').value),
+                bonus: parseFloat(document.getElementById('empBonus').value) || 0,
+                totalSalary: function() {
+                    return this.baseSalary + this.bonus;
+                }
+            };
+            
+            employees.push(employee);
+            saveEmployees();
+            updateEmployeeList();
+            updateSummary();
+            
+            // Reset form
+            document.getElementById('employeeForm').reset();
+        });
+        
+        // Update employee list
+        function updateEmployeeList() {
+            const list = document.getElementById('employeeList');
+            
+            if (employees.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #7f8c8d; margin-top: 50px;">No employees added yet</p>';
+                return;
+            }
+            
+            list.innerHTML = employees.map(emp => `
+                <div class="employee-item">
+                    <div class="employee-info">
+                        <h3>${emp.name}</h3>
+                        <p>ID: ${emp.id} | Position: ${emp.position}</p>
+                        <p>Base: $${emp.baseSalary.toFixed(2)} | Bonus: $${emp.bonus.toFixed(2)}</p>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="btn" onclick="editEmployee('${emp.id}')">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteEmployee('${emp.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Update summary
+        function updateSummary() {
+            const totalEmployees = employees.length;
+            const totalBaseSalary = employees.reduce((sum, emp) => sum + emp.baseSalary, 0);
+            const totalBonus = employees.reduce((sum, emp) => sum + emp.bonus, 0);
+            const totalPayroll = totalBaseSalary + totalBonus;
+            
+            document.getElementById('totalEmployees').textContent = totalEmployees;
+            document.getElementById('totalSalary').textContent = '$' + totalBaseSalary.toFixed(2);
+            document.getElementById('totalBonus').textContent = '$' + totalBonus.toFixed(2);
+            document.getElementById('totalPayroll').textContent = '$' + totalPayroll.toFixed(2);
+        }
+        
+        // Delete employee
+        function deleteEmployee(id) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                employees = employees.filter(emp => emp.id !== id);
+                saveEmployees();
+                updateEmployeeList();
+                updateSummary();
+            }
+        }
+        
+        // Edit employee (placeholder)
+        function editEmployee(id) {
+            alert('Edit functionality coming soon! For now, delete and re-add the employee.');
+        }
+        
+        // Process payroll
+        function processPayroll() {
+            if (employees.length === 0) {
+                alert('No employees to process payroll for!');
+                return;
+            }
+            
+            const totalPayroll = employees.reduce((sum, emp) => sum + emp.totalSalary(), 0);
+            const payrollDetails = employees.map(emp => `
+                <div style="margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                    <strong>${emp.name}</strong> (ID: ${emp.id})<br>
+                    Base Salary: $${emp.baseSalary.toFixed(2)}<br>
+                    Bonus: $${emp.bonus.toFixed(2)}<br>
+                    <strong>Total: $${emp.totalSalary().toFixed(2)}</strong>
+                </div>
+            `).join('');
+            
+            document.getElementById('payrollDetails').innerHTML = `
+                <h3>Payroll Summary</h3>
+                ${payrollDetails}
+                <div style="margin-top: 20px; padding: 15px; background: #27ae60; color: white; border-radius: 5px; text-align: center;">
+                    <strong>Total Payroll Amount: $${totalPayroll.toFixed(2)}</strong>
+                </div>
+            `;
+            
+            document.getElementById('payrollModal').style.display = 'block';
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('payrollModal').style.display = 'none';
+        }
+        
+        // Clear all employees
+        function clearAll() {
+            if (confirm('Are you sure you want to delete all employees?')) {
+                employees = [];
+                saveEmployees();
+                updateEmployeeList();
+                updateSummary();
+            }
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('payrollModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        function closeSummaryModal() {
+            document.getElementById('summaryModal').style.display = 'none';
+        }
+
+        function showPayrollSummary() {
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const payrollHistory = JSON.parse(localStorage.getItem('payrollHistory')) || [];
+            
+            let breakdownHTML = '<div style="max-height: 400px; overflow-y: auto;">';
+            
+            // Current Payroll Status
+            breakdownHTML += `
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="color: #667eea; margin-bottom: 10px;">📈 Current Status</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div><strong>Total Employees:</strong> ${employees.length}</div>
+                        <div><strong>Total Base Salary:</strong> $${employees.reduce((sum, emp) => sum + emp.baseSalary, 0).toLocaleString()}</div>
+                        <div><strong>Total Bonuses:</strong> $${employees.reduce((sum, emp) => sum + (emp.bonus || 0), 0).toLocaleString()}</div>
+                        <div><strong>Total Payroll:</strong> $${employees.reduce((sum, emp) => sum + emp.baseSalary + (emp.bonus || 0), 0).toLocaleString()}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Employee Breakdown
+            if (employees.length > 0) {
+                breakdownHTML += `
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #667eea; margin-bottom: 10px;">👥 Employee Breakdown</h3>
+                        <div style="max-height: 200px; overflow-y: auto;">
+                `;
+                
+                employees.forEach(emp => {
+                    const total = emp.baseSalary + (emp.bonus || 0);
+                    breakdownHTML += `
+                        <div style="background: white; padding: 10px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid #667eea;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>${emp.name}</strong> - ${emp.position}
+                                    <br><small>ID: ${emp.id}</small>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div><strong>$${total.toLocaleString()}</strong></div>
+                                    <small>Base: $${emp.baseSalary.toLocaleString()}</small>
+                                    ${emp.bonus ? `<br><small>Bonus: $${emp.bonus.toLocaleString()}</small>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                breakdownHTML += '</div></div>';
+            }
+            
+            // Payroll History
+            if (payrollHistory.length > 0) {
+                breakdownHTML += `
+                    <div>
+                        <h3 style="color: #667eea; margin-bottom: 10px;">📅 Recent Payroll History</h3>
+                        <div style="max-height: 200px; overflow-y: auto;">
+                `;
+                
+                payrollHistory.slice(-5).reverse().forEach((record, index) => {
+                    breakdownHTML += `
+                        <div style="background: white; padding: 12px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid #28a745;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>${record.date}</strong> at ${record.time}
+                                    <br><small>${record.totalEmployees} employees</small>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 16px; font-weight: bold; color: #28a745;">$${record.totalPayroll.toLocaleString()}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                breakdownHTML += '</div></div>';
+            }
+            
+            breakdownHTML += '</div>';
+            
+            document.getElementById('summaryBreakdown').innerHTML = breakdownHTML;
+            document.getElementById('summaryModal').style.display = 'block';
+        }
+
+        function printSummary() {
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const payrollHistory = JSON.parse(localStorage.getItem('payrollHistory')) || [];
+            
+            let printWindow = window.open('', '_blank', 'width=800,height=600');
+            let printContent = `
+                <html>
+                <head>
+                    <title>Payroll Summary Report</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #667eea; padding-bottom: 20px; }
+                        .section { margin-bottom: 30px; }
+                        .employee-row { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #eee; }
+                        .total { font-weight: bold; font-size: 18px; color: #28a745; }
+                        @media print { body { margin: 0; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>📊 Payroll Summary Report</h1>
+                        <p>Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>📈 Current Payroll Status</h2>
+                        <p><strong>Total Employees:</strong> ${employees.length}</p>
+                        <p><strong>Total Base Salary:</strong> $${employees.reduce((sum, emp) => sum + emp.baseSalary, 0).toLocaleString()}</p>
+                        <p><strong>Total Bonuses:</strong> $${employees.reduce((sum, emp) => sum + (emp.bonus || 0), 0).toLocaleString()}</p>
+                        <p class="total">Total Payroll: $${employees.reduce((sum, emp) => sum + emp.baseSalary + (emp.bonus || 0), 0).toLocaleString()}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>👥 Employee Details</h2>
+            `;
+            
+            employees.forEach(emp => {
+                const total = emp.baseSalary + (emp.bonus || 0);
+                printContent += `
+                    <div class="employee-row">
+                        <span><strong>${emp.name}</strong> - ${emp.position} (ID: ${emp.id})</span>
+                        <span>$${total.toLocaleString()}</span>
+                    </div>
+                `;
+            });
+            
+            printContent += `
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function showEmployeeDetails(employeeId) {
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const employee = employees.find(emp => emp.id === employeeId);
+            
+            if (!employee) return;
+            
+            const total = employee.baseSalary + (employee.bonus || 0);
+            const payrollHistory = JSON.parse(localStorage.getItem('payrollHistory')) || [];
+            const employeeHistory = payrollHistory.filter(record => 
+                record.employees.some(emp => emp.name === employee.name)
+            );
+            
+            let detailsHTML = `
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                        <h3 style="color: #667eea; margin-bottom: 10px;">👤 ${employee.name}</h3>
+                        <p><strong>Employee ID:</strong> ${employee.id}</p>
+                        <p><strong>Position:</strong> ${employee.position}</p>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        <div style="background: white; padding: 15px; border-radius: 6px; text-align: center; border-left: 4px solid #667eea;">
+                            <h4 style="color: #667eea; margin-bottom: 5px;">💰 Base Salary</h4>
+                            <p style="font-size: 18px; font-weight: bold;">$${employee.baseSalary.toLocaleString()}</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 6px; text-align: center; border-left: 4px solid #28a745;">
+                            <h4 style="color: #28a745; margin-bottom: 5px;">🎁 Bonus</h4>
+                            <p style="font-size: 18px; font-weight: bold;">$${(employee.bonus || 0).toLocaleString()}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 6px; text-align: center; margin-bottom: 20px; border: 2px solid #ffc107;">
+                        <h4 style="color: #ffc107; margin-bottom: 5px;">💵 Total Compensation</h4>
+                        <p style="font-size: 24px; font-weight: bold; color: #ffc107;">$${total.toLocaleString()}</p>
+                    </div>
+            `;
+            
+            if (employeeHistory.length > 0) {
+                detailsHTML += `
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 10px;">📅 Payroll History</h4>
+                        <div style="max-height: 150px; overflow-y: auto;">
+                `;
+                
+                employeeHistory.slice(-5).reverse().forEach(record => {
+                    const empRecord = record.employees.find(emp => emp.name === employee.name);
+                    detailsHTML += `
+                        <div style="background: #f8f9fa; padding: 10px; margin-bottom: 8px; border-radius: 6px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>${record.date}</strong>
+                                    <br><small>${record.time}</small>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 16px; font-weight: bold; color: #28a745;">$${empRecord.total.toLocaleString()}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                detailsHTML += '</div></div>';
+            }
+            
+            detailsHTML += '</div>';
+            
+            document.getElementById('employee-details').innerHTML = detailsHTML;
+            document.getElementById('employee-modal').style.display = 'block';
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('employee-modal').style.display = 'none';
+        }
+
+        function printEmployeeDetails() {
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const payrollHistory = JSON.parse(localStorage.getItem('payrollHistory')) || [];
+            
+            // Get the currently displayed employee (you might want to store this in a variable)
+            const currentEmployeeName = document.querySelector('#employee-details h3')?.textContent?.replace('👤 ', '') || 'Employee';
+            const employee = employees.find(emp => emp.name === currentEmployeeName);
+            
+            if (!employee) return;
+            
+            const total = employee.baseSalary + (employee.bonus || 0);
+            
+            let printWindow = window.open('', '_blank', 'width=600,height=400');
+            let printContent = `
+                <html>
+                <head>
+                    <title>Employee Details - ${employee.name}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #667eea; padding-bottom: 15px; }
+                        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+                        .total { font-weight: bold; font-size: 18px; color: #ffc107; }
+                        @media print { body { margin: 0; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>👤 Employee Details</h1>
+                        <p>Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span><strong>Employee Name:</strong></span>
+                        <span>${employee.name}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span><strong>Employee ID:</strong></span>
+                        <span>${employee.id}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span><strong>Position:</strong></span>
+                        <span>${employee.position}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span><strong>Base Salary:</strong></span>
+                        <span>$${employee.baseSalary.toLocaleString()}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span><strong>Bonus:</strong></span>
+                        <span>$${(employee.bonus || 0).toLocaleString()}</span>
+                    </div>
+                    <div class="detail-row total">
+                        <span><strong>Total Compensation:</strong></span>
+                        <span>$${total.toLocaleString()}</span>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+    </script>
+</body>
+</html>
